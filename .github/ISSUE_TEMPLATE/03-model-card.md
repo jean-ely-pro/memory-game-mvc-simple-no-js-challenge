@@ -47,27 +47,27 @@ namespace App\Models;
  */
 class Card
 {
-    private int $id;
-    private int $imageId;
-    private bool $isFlipped;
-    private bool $isMatched;
+    // TODO: Déclarer les propriétés privées
+    // Indice: Une carte a besoin de :
+    // - Un identifiant unique (int)
+    // - Un identifiant d'image (int) pour savoir quelle image afficher
+    // - Un état "retournée" ou "cachée" (bool)
+    // - Un état "trouvée" ou "non trouvée" (bool)
 
     public function __construct(int $id, int $imageId)
     {
-        $this->id = $id;
-        $this->imageId = $imageId;
-        $this->isFlipped = false;
-        $this->isMatched = false;
+        // TODO: Initialiser les propriétés
+        // Indice: Au départ, toutes les cartes sont cachées et non trouvées
     }
 
     // TODO: Implémenter les méthodes ci-dessous
 }
 ```
 
-### Étape 3 : Implémenter les méthodes
+### Étape 3 : Implémenter les méthodes principales
 
 #### Méthode flip()
-Retourne la carte (la rend visible).
+**Objectif :** Retourner la carte (la rendre visible)
 
 ```php
 /**
@@ -75,12 +75,12 @@ Retourne la carte (la rend visible).
  */
 public function flip(): void
 {
-    $this->isFlipped = true;
+    // TODO: Modifier la propriété appropriée pour rendre la carte visible
 }
 ```
 
 #### Méthode unflip()
-Cache la carte.
+**Objectif :** Cacher la carte
 
 ```php
 /**
@@ -88,12 +88,12 @@ Cache la carte.
  */
 public function unflip(): void
 {
-    $this->isFlipped = false;
+    // TODO: Modifier la propriété appropriée pour cacher la carte
 }
 ```
 
 #### Méthode setMatched()
-Marque la carte comme trouvée (paire trouvée).
+**Objectif :** Marquer la carte comme trouvée (paire trouvée)
 
 ```php
 /**
@@ -101,53 +101,24 @@ Marque la carte comme trouvée (paire trouvée).
  */
 public function setMatched(): void
 {
-    $this->isMatched = true;
-    $this->isFlipped = true; // Une carte trouvée reste visible
+    // TODO: Marquer la carte comme trouvée
+    // Indice: Une carte trouvée doit rester visible en permanence
 }
 ```
 
 ### Étape 4 : Implémenter les getters
 
-```php
-public function getId(): int
-{
-    return $this->id;
-}
-
-public function getImageId(): int
-{
-    return $this->imageId;
-}
-
-public function isFlipped(): bool
-{
-    return $this->isFlipped;
-}
-
-public function isMatched(): bool
-{
-    return $this->isMatched;
-}
-```
-
-### Étape 5 : Méthode pour la sérialisation
-
-Cette méthode sera utile pour stocker les cartes en session.
+Créer les méthodes pour accéder aux propriétés privées :
 
 ```php
-/**
- * Convertit la carte en tableau (pour la session)
- */
-public function toArray(): array
-{
-    return [
-        'id' => $this->id,
-        'imageId' => $this->imageId,
-        'isFlipped' => $this->isFlipped,
-        'isMatched' => $this->isMatched
-    ];
-}
+// TODO: Créer les getters suivants :
+// - getId(): int
+// - getImageId(): int
+// - isFlipped(): bool
+// - isMatched(): bool
 ```
+
+**💡 Rappel :** Un getter retourne simplement la valeur d'une propriété privée.
 
 ## 🧪 Tester la classe
 
@@ -246,15 +217,105 @@ if ($card1->getImageId() === $card2->getImageId()) {
 }
 ```
 
+## 💡 Indices supplémentaires
+
+<details>
+<summary>Cliquez pour voir les indices</summary>
+
+### Propriétés à déclarer
+```php
+private int $id;
+private int $imageId;
+private bool $isFlipped;
+private bool $isMatched;
+```
+
+### Exemple de getter
+```php
+public function getId(): int
+{
+    return $this->id;
+}
+```
+
+### Logique setMatched()
+Une carte trouvée doit :
+1. Être marquée comme matched = true
+2. Rester visible donc isFlipped = true
+
+</details>
+
+<details>
+<summary>🆘 Solution complète (seulement si vraiment bloqué)</summary>
+
+```php
+<?php
+
+namespace App\Models;
+
+class Card
+{
+    private int $id;
+    private int $imageId;
+    private bool $isFlipped;
+    private bool $isMatched;
+
+    public function __construct(int $id, int $imageId)
+    {
+        $this->id = $id;
+        $this->imageId = $imageId;
+        $this->isFlipped = false;
+        $this->isMatched = false;
+    }
+
+    public function flip(): void
+    {
+        $this->isFlipped = true;
+    }
+
+    public function unflip(): void
+    {
+        $this->isFlipped = false;
+    }
+
+    public function setMatched(): void
+    {
+        $this->isMatched = true;
+        $this->isFlipped = true;
+    }
+
+    public function getId(): int
+    {
+        return $this->id;
+    }
+
+    public function getImageId(): int
+    {
+        return $this->imageId;
+    }
+
+    public function isFlipped(): bool
+    {
+        return $this->isFlipped;
+    }
+
+    public function isMatched(): bool
+    {
+        return $this->isMatched;
+    }
+}
+```
+
+</details>
+
 ## ✅ Critères de validation
 
 - [ ] La classe `Card` existe dans `app/Models/Card.php`
-- [ ] Les 4 propriétés sont définies (id, imageId, isFlipped, isMatched)
+- [ ] Les 4 propriétés sont définies avec typage correct
 - [ ] Le constructeur initialise correctement les propriétés
 - [ ] Les méthodes flip(), unflip(), setMatched() fonctionnent
-- [ ] Les getters retournent les bonnes valeurs
-- [ ] La méthode toArray() retourne un tableau correct
-- [ ] Les tests passent
+- [ ] Les 4 getters retournent les bonnes valeurs
+- [ ] Les tests passent avec les résultats attendus
 
 ## 📝 Notes
 
@@ -263,5 +324,8 @@ if ($card1->getImageId() === $card2->getImageId()) {
 - Dans le jeu Memory, on a toujours un nombre pair de cartes (2 cartes par image)
 
 ---
+
+**Temps estimé :** 20-30 minutes
+**Difficulté :** ⭐⭐☆☆☆
 
 **Prochaine étape :** Issue #4 - Créer le modèle Game
