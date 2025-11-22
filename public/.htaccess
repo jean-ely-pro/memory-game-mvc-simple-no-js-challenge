@@ -1,0 +1,10 @@
+# Configuration Apache pour le routage MVC
+# ==========================================
+
+# Active la réécriture d'URL
+RewriteEngine On
+
+# Redirige toutes les requêtes vers index.php (sauf fichiers existants)
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^(.*)$ index.php [QSA,L]
