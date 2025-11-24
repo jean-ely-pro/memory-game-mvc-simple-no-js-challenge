@@ -1,0 +1,96 @@
+name: Create Project Issues
+
+on:
+  push:
+    branches:
+      - master
+      - main
+  workflow_dispatch:
+
+jobs:
+  create-issues:
+    runs-on: ubuntu-latest
+    # Permissions nécessaires pour créer des issues
+    permissions:
+      issues: write
+      contents: read
+    # Ne s'exécute qu'une seule fois (vérifie si les issues existent déjà)
+    if: github.run_number == 1 || github.event_name == 'workflow_dispatch'
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Create issues from templates
+        uses: actions/github-script@v7
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          script: |
+            const fs = require('fs');
+            const path = require('path');
+
+            // Lire le dossier des templates
+            const templatesDir = '.github/ISSUE_TEMPLATE';
+            const files = fs.readdirSync(templatesDir)
+              .filter(file => file.endsWith('.md'))
+              .sort(); // Trier par ordre alphabétique
+
+            console.log(`Found ${files.length} issue templates`);
+
+            // Vérifier si des issues existent déjà
+            const { data: existingIssues } = await github.rest.issues.listForRepo({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              state: 'all'
+            });
+
+            if (existingIssues.length > 0) {
+              console.log(`Repository already has ${existingIssues.length} issues. Skipping creation.`);
+              return;
+            }
+
+            // Créer chaque issue
+            for (const file of files) {
+              const filePath = path.join(templatesDir, file);
+              const content = fs.readFileSync(filePath, 'utf8');
+
+              // Parser le front matter
+              const frontMatterMatch = content.match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/);
+
+              if (!frontMatterMatch) {
+                console.log(`Skipping ${file}: no front matter found`);
+                continue;
+              }
+
+              const frontMatter = frontMatterMatch[1];
+              const body = frontMatterMatch[2].trim();
+
+              // Extraire les métadonnées
+              const titleMatch = frontMatter.match(/title:\s*["'](.+?)["']/);
+              const labelsMatch = frontMatter.match(/labels:\s*(.+)/);
+
+              const title = titleMatch ? titleMatch[1] : file.replace('.md', '');
+              const labels = labelsMatch
+                ? labelsMatch[1].split(',').map(l => l.trim())
+                : [];
+
+              try {
+                const issue = await github.rest.issues.create({
+                  owner: context.repo.owner,
+                  repo: context.repo.repo,
+                  title: title,
+                  body: body,
+                  labels: labels
+                });
+
+                console.log(`✓ Created issue #${issue.data.number}: ${title}`);
+
+                // Attendre un peu entre chaque création pour éviter le rate limiting
+                await new Promise(resolve => setTimeout(resolve, 500));
+
+              } catch (error) {
+                console.error(`✗ Failed to create issue from ${file}:`, error.message);
+              }
+            }
+
+            console.log('All issues created successfully!');
